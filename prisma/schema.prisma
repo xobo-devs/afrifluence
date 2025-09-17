@@ -1,0 +1,364 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+// Modèle utilisateur de base avec système de rôles
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String   // Hash du mot de passe
+  firstName String
+  lastName  String
+  phone     String?  // Numéro principal
+  avatar    String?
+  role      UserRole @default(USER)
+  isActive  Boolean  @default(true)
+  
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lastLogin DateTime?
+
+  // Relations
+  influencer Influencer?
+  brand      Brand?
+
+  @@map("users")
+}
+
+// Modèle influenceur complet
+model Influencer {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  username       String   @unique
+  displayName    String   // Nom d'affichage public
+  bio            String?
+  country        String
+  city           String?
+  languages      String[] // ["fr", "en", "ar", "lingala"]
+  categories     String[] // ["mode", "tech", "sport", "lifestyle"]
+  
+  // Contact professionnel
+  businessPhone  String   // Numéro pour les affaires
+  businessEmail  String?  // Email professionnel séparé
+  
+  // Statut et vérification
+  verified       Boolean  @default(false)
+  profileComplete Boolean @default(false)
+  
+  // Style de contenu
+  contentStyle   ContentStyle[]  // ["comedy", "educational", "lifestyle"]
+  videoStyle     VideoStyle[]    // ["short_form", "long_form", "live"]
+  postingFrequency String?       // "daily", "weekly", "monthly"
+  
+  // === RÉSEAUX SOCIAUX DÉTAILLÉS ===
+  
+  // Instagram
+  instagramHandle     String?
+  instagramFollowers  Int     @default(0)
+  instagramEngagement Float   @default(0) // Pourcentage
+  instagramVerified   Boolean @default(false)
+  instagramUrl        String?
+  
+  // TikTok
+  tiktokHandle        String?
+  tiktokFollowers     Int     @default(0)
+  tiktokEngagement    Float   @default(0)
+  tiktokVerified      Boolean @default(false)
+  tiktokUrl           String?
+  
+  // YouTube
+  youtubeHandle       String?
+  youtubeSubscribers  Int     @default(0)
+  youtubeViews        Int     @default(0)
+  youtubeEngagement   Float   @default(0)
+  youtubeVerified     Boolean @default(false)
+  youtubeUrl          String?
+  
+  // Facebook
+  facebookHandle      String?
+  facebookFollowers   Int     @default(0)
+  facebookEngagement  Float   @default(0)
+  facebookVerified    Boolean @default(false)
+  facebookUrl         String?
+  
+  // Twitter/X
+  twitterHandle       String?
+  twitterFollowers    Int     @default(0)
+  twitterEngagement   Float   @default(0)
+  twitterVerified     Boolean @default(false)
+  twitterUrl          String?
+  
+  // LinkedIn
+  linkedinHandle      String?
+  linkedinFollowers   Int     @default(0)
+  linkedinEngagement  Float   @default(0)
+  linkedinVerified    Boolean @default(false)
+  linkedinUrl         String?
+  
+  // Snapchat
+  snapchatHandle      String?
+  snapchatFollowers   Int     @default(0)
+  snapchatEngagement  Float   @default(0)
+  snapchatUrl         String?
+  
+  // Twitch
+  twitchHandle        String?
+  twitchFollowers     Int     @default(0)
+  twitchViews         Int     @default(0)
+  twitchUrl           String?
+  
+  // Pinterest
+  pinterestHandle     String?
+  pinterestFollowers  Int     @default(0)
+  pinterestEngagement Float   @default(0)
+  pinterestUrl        String?
+  
+  // === MÉTRIQUES GLOBALES ===
+  totalFollowers      Int     @default(0) // Somme de tous les réseaux
+  averageEngagement   Float   @default(0) // Moyenne pondérée
+  totalReach          Int     @default(0) // Portée totale estimée
+  
+  // === TARIFICATION ===
+  // Posts/Publications
+  instagramPostPrice    Float?
+  instagramStoryPrice   Float?
+  tiktokVideoPrice      Float?
+  youtubeVideoPrice     Float?
+  youtubeShortPrice     Float?
+  facebookPostPrice     Float?
+  twitterPostPrice      Float?
+  linkedinPostPrice     Float?
+  
+  // Autres services
+  eventPrice            Float? // Événements/Apparitions
+  ambassadorshipPrice   Float? // Partenariat long terme
+  liveStreamPrice       Float? // Live/Stream
+  
+  // Conditions de travail
+  acceptBrandDeals      Boolean @default(true)
+  acceptEvents          Boolean @default(true)
+  acceptLongTerm        Boolean @default(true)
+  workingRegions        String[] // ["west_africa", "africa", "global"]
+  
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lastMetricsUpdate DateTime?
+
+  // Relations
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+  collaborations Collaboration[]
+
+  @@map("influencers")
+}
+
+// Modèle marque/entreprise
+model Brand {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  companyName String
+  industry    String
+  country     String
+  city        String?
+  website     String?
+  description String?
+  logo        String?
+  
+  // Contact
+  businessPhone String
+  businessEmail String?
+  
+  // Statut
+  verified      Boolean  @default(false)
+  
+  // Budget et préférences
+  monthlyBudget Float?
+  preferredCategories String[]
+  targetRegions String[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+
+  @@map("brands")
+}
+
+// Modèle campagne
+model Campaign {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  budget      Float
+  startDate   DateTime
+  endDate     DateTime
+  status      CampaignStatus @default(DRAFT)
+  
+  // Critères de sélection
+  targetCountries    String[]
+  targetCategories   String[]
+  targetPlatforms    String[] // ["instagram", "tiktok", "youtube"]
+  minFollowers       Int?
+  maxFollowers       Int?
+  minEngagement      Float?
+  
+  // Type de collaboration
+  collaborationType  CollaborationType
+  deliverables       String[] // ["1_post", "3_stories", "1_video"]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  brandId      String
+  brand        Brand           @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@map("campaigns")
+}
+
+// Modèle candidature
+model Application {
+  id            String            @id @default(cuid())
+  message       String?
+  proposedPrice Float?
+  deliverables  String[]
+  timeline      String?
+  status        ApplicationStatus @default(PENDING)
+  
+  // Communication
+  notes         String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  campaignId   String
+  influencerId String
+  campaign     Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  influencer   Influencer @relation(fields: [influencerId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, influencerId])
+  @@map("applications")
+}
+
+// Modèle collaboration (projets finalisés)
+model Collaboration {
+  id          String              @id @default(cuid())
+  campaignId  String?
+  brandId     String
+  influencerId String
+  
+  title       String
+  description String?
+  budget      Float
+  status      CollaborationStatus @default(IN_PROGRESS)
+  
+  // Livrables
+  deliverables String[]
+  completedDeliverables String[] @default([])
+  
+  // Dates
+  startDate   DateTime
+  endDate     DateTime
+  
+  // Paiement
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentDate   DateTime?
+  
+  // Évaluation
+  brandRating      Float?
+  influencerRating Float?
+  brandFeedback    String?
+  influencerFeedback String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  influencer Influencer @relation(fields: [influencerId], references: [id], onDelete: Cascade)
+
+  @@map("collaborations")
+}
+
+// === ENUMS ===
+
+enum UserRole {
+  USER         // Utilisateur simple
+  ADMIN        // Administrateur
+  SUPER_ADMIN  // Super administrateur
+}
+
+enum ContentStyle {
+  COMEDY
+  EDUCATIONAL
+  LIFESTYLE
+  FITNESS
+  BEAUTY
+  TECH
+  FOOD
+  TRAVEL
+  MUSIC
+  FASHION
+  GAMING
+  NEWS
+  BUSINESS
+}
+
+enum VideoStyle {
+  SHORT_FORM
+  LONG_FORM
+  LIVE_STREAM
+  STORY_FORMAT
+  TUTORIAL
+  REVIEW
+  VLOG
+}
+
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum CollaborationType {
+  ONE_TIME      // Collaboration ponctuelle
+  CAMPAIGN      // Campagne multi-posts
+  AMBASSADORSHIP // Partenariat long terme
+  EVENT         // Événement
+}
+
+enum CollaborationStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  DISPUTED
+}
