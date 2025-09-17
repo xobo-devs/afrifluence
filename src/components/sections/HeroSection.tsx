@@ -80,7 +80,7 @@ export default function HeroSection() {
             {/* Boutons d'action améliorés */}
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
               <Link 
-                href="/inscription-influenceur" 
+                href="/inscription" 
                 className="group bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-8 py-4 rounded-xl font-semibold shadow-lg shadow-red-500/25 hover:shadow-red-500/40 transition-all duration-300 flex items-center justify-center"
               >
                 <SparklesIcon className="mr-2 h-5 w-5" />
@@ -88,7 +88,7 @@ export default function HeroSection() {
                 <ChevronRightIcon className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link 
-                href="/inscription-marque" 
+                href="/inscription" 
                 className="group bg-white border border-red-500 hover:bg-red-50 text-red-600 hover:text-red-700 px-8 py-4 rounded-xl font-semibold backdrop-blur-sm transition-all duration-300 flex items-center justify-center"
               >
                 <TrendingUpIcon className="mr-2 h-5 w-5" />
