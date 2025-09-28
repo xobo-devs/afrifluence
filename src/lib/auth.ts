@@ -1,14 +1,15 @@
-// lib/auth.ts
 import { jwtVerify, SignJWT } from 'jose'
 import { cookies } from 'next/headers'
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+
+
 // Types pour le payload JWT
 export interface JWTPayload {
   userId: string
   email: string
-  role: 'USER' | 'ADMIN' | 'SUPER_ADMIN'
+  role: 'USER' | 'ADMIN' | 'SUPER_ADMIN'   
   iat?: number
   exp?: number
 }

@@ -1,256 +1,214 @@
 'use client'
 
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { 
-  ChevronRightIcon, 
-  SparklesIcon, 
-  StarIcon,
-  GlobeAltIcon,
-  ShieldCheckIcon,
-  CurrencyDollarIcon
-} from '@heroicons/react/24/outline'
-import { 
-  CheckCircleIcon as CheckCircleSolid,
-  StarIcon as StarSolid
-} from '@heroicons/react/24/solid'
-import { TrendingUpIcon } from 'lucide-react'
+
+const heroData = [
+  {
+    id: 1,
+    backgroundImage: "/hero/hero1.jpg",
+    badge: "🌍 Révolution Digitale Africaine", 
+    title: "L'Afrique au cœur de l'",
+    typingWords: ["influence mondiale", "économie créative", "innovation digitale"],
+    subtitle: "AfriFluence",
+    description: "Nous connectons 54 pays africains à travers une plateforme unique qui transforme les créateurs locaux en ambassadeurs globaux de la culture africaine.",
+    cta: { primary: "Rejoindre la révolution",  }
+  },
+  {
+    id: 2,
+    backgroundImage: "/hero/hero2.jpg",
+    badge: "🚀 Écosystème d'Excellence",
+    title: "Nous bâtissons l'écosystème ",
+    typingWords: ["du futur", "de l'excellence africaine", "de la créativité sans limites"],
+    subtitle: "pour l'Afrique",
+    description: "Une infrastructure technologique de pointe qui permet aux marques internationales de découvrir et collaborer avec les talents les plus authentiques du continent.",
+    cta: { primary: "Explorer la plateforme",  }
+  },
+  {
+    id: 3,
+    backgroundImage: "/hero/hero3.jpg",
+    badge: "💎 Excellence & Authenticité",
+    title: "Votre talent mérite une ",
+    typingWords: ["reconnaissance mondiale", "valorisation exceptionnelle", "plateforme d'élite"],
+    subtitle: "digne de l'Afrique",
+    description: "Rejoignez l'élite des créateurs africains et transformez votre passion en empire numérique grâce à nos outils d'intelligence artificielle et notre réseau premium.",
+    cta: { primary: "Devenir créateur d'élite", }
+  }
+]
 
 export default function HeroSection() {
+  const [currentSlide, setCurrentSlide] = useState(0)
+  const [displayText, setDisplayText] = useState("")
+  const [wordIndex, setWordIndex] = useState(0)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isLoaded, setIsLoaded] = useState(false)
+  const typingRef = useRef<NodeJS.Timeout | null>(null)
+
+  const currentData = heroData[currentSlide]
+  const words = currentData.typingWords
+
+  // Animation de chargement
+  useEffect(() => {
+    setTimeout(() => setIsLoaded(true), 300)
+  }, [])
+
+  // Auto-slide
+  useEffect(() => {
+    const slideTimer = setInterval(() => {
+      setCurrentSlide(prev => (prev + 1) % heroData.length)
+    }, 8000)
+    return () => clearInterval(slideTimer)
+  }, [])
+
+  // Animation typing sophistiquée
+  useEffect(() => {
+    const currentWord = words[wordIndex]
+    const typingSpeed = isDeleting ? 30 : 80
+    const pauseTime = isDeleting ? 500 : 2500
+
+    if (!isDeleting && displayText === currentWord) {
+      typingRef.current = setTimeout(() => setIsDeleting(true), pauseTime)
+    } else if (isDeleting && displayText === "") {
+      setIsDeleting(false)
+      setWordIndex((prev) => (prev + 1) % words.length)
+    } else {
+      typingRef.current = setTimeout(() => {
+        setDisplayText(prev => 
+          isDeleting ? prev.slice(0, -1) : currentWord.slice(0, prev.length + 1)
+        )
+      }, typingSpeed)
+    }
+
+    return () => {
+      if (typingRef.current) {
+        clearTimeout(typingRef.current)
+      }
+    }
+  }, [displayText, isDeleting, wordIndex, words])
+
+  // Reset typing quand slide change
+  useEffect(() => {
+    setDisplayText("")
+    setWordIndex(0)
+    setIsDeleting(false)
+  }, [currentSlide])
+
   return (
-    <section className="relative bg-white overflow-hidden min-h-screen">
-      {/* Background Elements */}
+    <section className="relative h-screen overflow-hidden bg-black">
+      {/* Background avec image parfaitement centrée */}
       <div className="absolute inset-0">
-        <div className="absolute top-20 left-20 w-96 h-96 bg-red-500/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 right-20 w-80 h-80 bg-red-400/10 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-red-600/10 rounded-full blur-2xl"></div>
+        <div 
+          className="w-full h-full bg-cover bg-center bg-no-repeat transition-all duration-[1500ms] ease-out object-cover"
+          style={{ 
+            backgroundImage: `url(${currentData.backgroundImage})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center center',
+            backgroundRepeat: 'no-repeat',
+            transform: `scale(${isLoaded ? 1 : 1.02})`,
+          }}
+        />
+        {/* Overlay optimisé pour lisibilité parfaite */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/65 to-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30" />
       </div>
-      
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-        <div className="lg:grid lg:grid-cols-12 lg:gap-12 items-start">
-          {/* Contenu principal */}
-          <div className="lg:col-span-7">
-            {/* Badge de statut */}
-            <div className="inline-flex items-center bg-gradient-to-r from-red-500/10 to-red-600/10 border border-red-500/20 text-red-500 px-4 py-2 rounded-full text-sm font-medium mb-8 backdrop-blur-sm">
-              <SparklesIcon className="w-4 h-4 mr-2" />
-              <span>Plateforme Officielle • 54 Pays Africains</span>
-              <span className="ml-2 flex h-2 w-2">
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                <span className="absolute inline-flex h-2 w-2 rounded-full bg-green-400 opacity-75"></span>
-              </span>
+
+      {/* Contenu principal parfaitement centré */}
+      <div className="relative z-20 h-full flex items-center">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-6xl mx-auto lg:mx-0">
+            
+            {/* Badge centré et aligné */}
+            <div className={`transform transition-all duration-1000 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
+              <div className="text-center lg:text-left mb-6 lg:mb-8">
+                <span className="inline-block bg-red-600/20 border border-red-500/30 backdrop-blur-sm text-red-400 px-5 py-2.5 lg:px-6 lg:py-3 rounded-full text-sm font-bold animate-pulse">
+                  {currentData.badge}
+                </span>
+              </div>
             </div>
 
-            {/* Titre principal */}
-            <h1 className="text-5xl font-bold text-neutral-950 sm:text-6xl lg:text-7xl leading-tight mb-8">
-              Votre Gateway vers
-              <br />
-              <span className="bg-gradient-to-r from-red-400 via-red-500 to-red-600 bg-clip-text text-transparent">
-                l'Influence Africaine
-              </span>
-            </h1>
+            {/* Titre principal parfaitement aligné */}
+            <div className={`transform transition-all duration-1200 delay-300 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-16 opacity-0'}`}>
+              <div className="text-center lg:text-left">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1.1] mb-6 lg:mb-8">
+                  <span className="block mb-3">
+                    {currentData.title}
+                  </span>
+                  <span className="block text-red-500 mb-3 min-h-[1.2em]">
+                    <span>{displayText}</span>
+                    <span className="animate-pulse text-red-400 ml-1">|</span>
+                  </span>
+                  <span className="block text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl bg-gradient-to-r from-yellow-400 via-red-500 to-pink-500 bg-clip-text text-transparent font-extrabold">
+                    {currentData.subtitle}
+                  </span>
+                </h1>
+              </div>
+            </div>
 
-            {/* Description élargie */}
-            <div className="space-y-4 mb-10">
-              <p className="text-xl text-neutral-700 leading-relaxed">
-                AfriFluence est la première plateforme centralisée connectant marques et créateurs 
-                de contenu à travers l'Afrique. Découvrez, collaborez et valorisez les talents 
-                authentiques du continent.
-              </p>
+            {/* Description parfaitement centrée */}
+            <div className={`transform transition-all duration-1000 delay-600 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
+              <div className="text-center lg:text-left">
+                <p className="text-lg sm:text-xl lg:text-2xl text-white/95 leading-relaxed mb-10 lg:mb-12 max-w-4xl mx-auto lg:mx-0 font-light">
+                  {currentData.description}
+                </p>
+              </div>
+            </div>
+
+            {/* CTA avec 3 boutons parfaitement alignés */}
+            <div className={`transform transition-all duration-1000 delay-1200 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
+              <div className="flex flex-col sm:flex-row gap-4 lg:gap-5 justify-center lg:justify-start items-center">
+                
+                {/* Bouton principal */}
+                <Link 
+                  href="/inscription"
+                  className="group relative bg-gradient-to-r from-red-600 via-red-500 to-pink-600 hover:from-red-700 hover:via-red-600 hover:to-pink-700 text-white px-7 py-3.5 sm:px-8 sm:py-4 lg:px-10 lg:py-5 rounded-xl font-bold shadow-2xl transform hover:scale-105 transition-all duration-300 overflow-hidden text-center min-w-[220px] text-base lg:text-lg"
+                >
+                  <span className="relative z-10">{currentData.cta.primary}</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 transform -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
+                </Link>
               
-              {/* Points forts */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
-                <div className="flex items-center space-x-3">
-                  <CheckCircleSolid className="h-5 w-5 text-green-500 flex-shrink-0" />
-                  <span className="text-neutral-700">Influenceurs vérifiés</span>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <CheckCircleSolid className="h-5 w-5 text-green-500 flex-shrink-0" />
-                  <span className="text-neutral-700">Paiements sécurisés</span>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <CheckCircleSolid className="h-5 w-5 text-green-500 flex-shrink-0" />
-                  <span className="text-neutral-700">Analytics en temps réel</span>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <CheckCircleSolid className="h-5 w-5 text-green-500 flex-shrink-0" />
-                  <span className="text-neutral-700">Support 24/7</span>
-                </div>
-              </div>
-            </div>
 
-            {/* Boutons d'action améliorés */}
-            <div className="flex flex-col sm:flex-row gap-4 mb-8">
-              <Link 
-                href="/inscription" 
-                className="group bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-8 py-4 rounded-xl font-semibold shadow-lg shadow-red-500/25 hover:shadow-red-500/40 transition-all duration-300 flex items-center justify-center"
-              >
-                <SparklesIcon className="mr-2 h-5 w-5" />
-                Devenir Influenceur
-                <ChevronRightIcon className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link 
-                href="/inscription" 
-                className="group bg-white border border-red-500 hover:bg-red-50 text-red-600 hover:text-red-700 px-8 py-4 rounded-xl font-semibold backdrop-blur-sm transition-all duration-300 flex items-center justify-center"
-              >
-                <TrendingUpIcon className="mr-2 h-5 w-5" />
-                Explorer les Talents
-              </Link>
-            </div>
-
-            {/* Social proof */}
-            <div className="flex items-center space-x-6 text-sm text-neutral-500">
-              <div className="flex items-center space-x-2">
-                <div className="flex -space-x-2">
-                  <div className="w-8 h-8 bg-gradient-to-r from-red-500 to-red-600 rounded-full border-2 border-white"></div>
-                  <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-pink-600 rounded-full border-2 border-white"></div>
-                  <div className="w-8 h-8 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full border-2 border-white"></div>
-                  <div className="w-8 h-8 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold text-neutral-700">
-                    +5K
-                  </div>
-                </div>
-                <span>Rejoignez 5000+ créateurs</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Panneau visuel enrichi */}
-          <div className="mt-16 lg:mt-0 lg:col-span-5">
-            <div className="space-y-6">
-              {/* Carte principale */}
-              <div className="relative bg-gradient-to-br from-neutral-100 via-neutral-50 to-white border border-neutral-200 rounded-2xl p-8 backdrop-blur-sm shadow-2xl">
-                <div className="absolute inset-0 bg-gradient-to-r from-red-500/5 to-pink-500/5 rounded-2xl"></div>
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 rounded-xl flex items-center justify-center">
-                        <SparklesIcon className="h-6 w-6 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-neutral-800">Tableau de Bord</h3>
-                        <p className="text-sm text-neutral-500">Vue d'ensemble</p>
-                      </div>
-                    </div>
-                    <div className="flex space-x-1">
-                      <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                      <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                      <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    </div>
-                  </div>
-
-                  {/* Métriques simulées */}
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-white/60 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
-                          <TrendingUpIcon className="h-4 w-4 text-white" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-neutral-950">Engagement Rate</div>
-                          <div className="text-xs text-neutral-500">Cette semaine</div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-lg font-bold text-green-500">8.7%</div>
-                        <div className="text-xs text-green-500">+2.1%</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-white/60 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
-                          <GlobeAltIcon className="h-4 w-4 text-white" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-neutral-950">Portée Totale</div>
-                          <div className="text-xs text-neutral-500">Ce mois</div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-lg font-bold text-red-500">2.4M</div>
-                        <div className="text-xs text-red-500">+15%</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-white/60 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
-                          <CurrencyDollarIcon className="h-4 w-4 text-white" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-neutral-950">Revenus</div>
-                          <div className="text-xs text-neutral-500">Ce mois</div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-lg font-bold text-purple-500">$12,450</div>
-                        <div className="text-xs text-purple-500">+28%</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Cartes secondaires */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white border border-neutral-200 rounded-xl p-4 shadow">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <ShieldCheckIcon className="h-5 w-5 text-green-500" />
-                    <span className="text-sm font-medium text-neutral-950">Vérification</span>
-                  </div>
-                  <div className="text-xs text-neutral-500">Profil 100% vérifié</div>
-                  <div className="flex items-center space-x-1 mt-2">
-                    {[...Array(5)].map((_, i) => (
-                      <StarSolid key={i} className="h-3 w-3 text-yellow-400" />
-                    ))}
-                  </div>
-                </div>
-                <div className="bg-white border border-neutral-200 rounded-xl p-4 shadow">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <TrendingUpIcon className="h-5 w-5 text-red-500" />
-                    <span className="text-sm font-medium text-neutral-950">Performance</span>
-                  </div>
-                  <div className="text-xs text-neutral-500">Top 5% créateurs</div>
-                  <div className="flex items-center space-x-2 mt-2">
-                    <div className="w-12 h-1.5 bg-neutral-200 rounded-full overflow-hidden">
-                      <div className="h-full w-4/5 bg-gradient-to-r from-red-500 to-pink-500 rounded-full"></div>
-                    </div>
-                    <span className="text-xs text-red-500">95%</span>
-                  </div>
-                </div>
+                {/* Nouveau bouton Login */}
+                <Link 
+                  href="/connexion"
+                  className="group border-2 border-red-500/50 hover:border-red-500 text-red-400 hover:text-white px-7 py-3.5 sm:px-8 sm:py-4 lg:px-10 lg:py-5 rounded-xl font-semibold hover:bg-red-500/10 transition-all duration-300 text-center min-w-[220px] text-base lg:text-lg"
+                >
+                  Se connecter
+                </Link>
               </div>
             </div>
           </div>
         </div>
-        {/* Section partenaires/logos */}
-        <div className="mt-20 pt-12 border-t border-neutral-200">
-          <div className="text-center mb-8">
-            <p className="text-neutral-400 text-sm">Ils nous font confiance</p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center opacity-70">
-            <div className="bg-neutral-100 rounded-lg h-12 flex items-center justify-center">
-              {/* MTN logo */}
-              <img src="https://www.google.com/s2/favicons?domain=airtable.com&sz=128" alt="MTN" className="h-8 object-contain" />
-            </div>
-            <div className="bg-neutral-100 rounded-lg h-12 flex items-center justify-center">
-              {/* Dangote logo */}
-              <img src="https://www.google.com/s2/favicons?domain=www.eskom.co.za&sz=128" alt="Dangote" className="h-8 object-contain" />
-            </div>
-            <div className="bg-neutral-100 rounded-lg h-12 flex items-center justify-center">
-              {/* Jumia logo */}
-              <img src="https://www.google.com/s2/favicons?domain=sonatrach.com&sz=128" alt="Jumia" className="h-7 object-contain" />
-            </div>
-            <div className="bg-neutral-100 rounded-lg h-12 flex items-center justify-center">
-              {/* Airtel logo */}
-              <img src="https://www.google.com/s2/favicons?domain=airtable.com&sz=128" alt="Airtel" className="h-8 object-contain" />
-            </div>
-            <div className="bg-neutral-100 rounded-lg h-12 flex items-center justify-center">
-              {/* Zenith Bank logo */}
-              <img src="https://www.google.com/s2/favicons?domain=mtn.bj&sz=128" alt="Zenith Bank" className="h-8 object-contain" />
-            </div>
-            <div className="bg-neutral-100 rounded-lg h-12 flex items-center justify-center">
-              {/* Ecobank logo */}
-              <img src="https://www.google.com/s2/favicons?domain=ecobank.com&sz=128" alt="Ecobank" className="h-8 object-contain" />
-            </div>
+      </div>
+
+      {/* Navigation slides */}
+      <div className="absolute bottom-6 lg:bottom-8 left-1/2 transform -translate-x-1/2 z-30">
+        <div className="flex space-x-3 lg:space-x-4">
+          {heroData.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              className={`relative w-10 lg:w-12 h-1.5 lg:h-2 rounded-full transition-all duration-500 ${
+                index === currentSlide 
+                  ? 'bg-red-500 shadow-lg shadow-red-500/50' 
+                  : 'bg-white/20 hover:bg-white/40'
+              }`}
+            >
+              {index === currentSlide && (
+                <div className="absolute inset-0 bg-red-400 rounded-full animate-pulse" />
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Indicateur de scroll */}
+      <div className="absolute bottom-6 lg:bottom-8 right-4 lg:right-8 z-30 hidden sm:block">
+        <div className="flex flex-col items-center text-white/60 hover:text-white transition-colors group cursor-pointer">
+          <div className="text-xs font-medium mb-2 transform group-hover:translate-y-1 transition-transform">SCROLL</div>
+          <div className="w-[1px] h-14 lg:h-16 bg-gradient-to-b from-transparent via-white/40 to-transparent relative overflow-hidden">
+            <div className="absolute w-full h-4 bg-gradient-to-b from-red-500 to-transparent animate-pulse transform translate-y-0 group-hover:translate-y-10 lg:group-hover:translate-y-12 transition-transform duration-1000" />
           </div>
         </div>
-
       </div>
     </section>
   )
